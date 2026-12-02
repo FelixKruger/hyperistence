@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hyperistence"
+  short_description: "Resume long tasks and verify the resulting work"
+  default_prompt: "Use $hyperistence to carry this project across sessions and verify each acceptance check."

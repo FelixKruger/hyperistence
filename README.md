@@ -18,7 +18,9 @@ The demo runs two workers in separate processes in a temporary directory, interr
 
 ## Install the skill
 
-Copy the entire [hyperistence skill folder](skills/hyperistence/) into your host's skills directory. Run one of these examples from the root of your local copy.
+Download the release ZIP and extract its `hyperistence` folder into your host's skills directory. The ZIP includes the prompts, research guide, journal and license. [Download Hyperistence v0.1.0](https://github.com/FelixKruger/hyperistence/releases/download/v0.1.0/Hyperistence-v0.1.0.zip)
+
+To install from a source checkout, copy the entire [hyperistence skill folder](skills/hyperistence/). Run one of these examples from the root of the repository.
 
 **Codex on macOS or Linux**
 

@@ -1,6 +1,7 @@
 """Exercise the journal through the same command line used by the skill."""
 
 import json
+import hashlib
 from pathlib import Path
 import subprocess
 import sys
@@ -208,6 +209,65 @@ class JournalTests(unittest.TestCase):
         self.assertEqual(status["state"], "review")
         self.assertEqual([item["status"] for item in status["checks"][0]["files"]],
                          ["current", "changed"])
+
+    def test_record_and_proof_commit_together_or_stay_pending(self):
+        self.init()
+        self.start_step()
+        before = self.status()
+        args = ("record", "--observed", "Read four items", "--next", "Finish", "--check", "1",
+                "--file", "report.txt")
+        self.mutate(*args, ok=False)
+        self.assertEqual(self.status(), before)
+        (self.workspace / "report.txt").write_text("four", encoding="utf-8")
+        self.mutate(*args)
+        saved = self.status()
+        self.assertEqual(saved["revision"], before["revision"] + 1)
+        self.assertIsNone(saved["pending"])
+        self.assertEqual(saved["checks"][0]["status"], "current")
+        self.mutate("finish")
+
+    def test_unknown_effect_cannot_be_combined_with_proof(self):
+        self.init()
+        self.mutate("begin", "--action", "Send", "--expect", "Receipt", "--key", "receipt-1",
+                    "--lookup", "Read receipt-1")
+        self.mutate("record", "--observed", "Timeout", "--next", "Inspect", "--effect", "unknown",
+                    "--check", "1", "--listing", ".", ok=False)
+        self.assertIsNotNone(self.status()["pending"])
+        self.assertEqual(self.status()["checks"][0]["status"], "unverified")
+
+    def test_scoped_block_survives_restart_allows_work_and_prevents_false_finish(self):
+        self.init()
+        self.mutate("block", "--item", "delivery", "--reason", "Session expired",
+                    "--until", "Account check reports ready")
+        self.start_step()
+        self.record_count()
+        (self.workspace / "local.txt").write_text("four", encoding="utf-8")
+        self.mutate("prove", "--check", "1", "--file", "local.txt", "--observed", "Local output inspected")
+        self.mutate("finish", ok=False)
+        self.mutate("unblock", "--item", "other", "--observed", "Ready", ok=False)
+        self.assertEqual(self.status()["blocked_items"][0]["item"], "delivery")
+        self.mutate("unblock", "--item", "delivery", "--observed", "Account check reports ready")
+        self.mutate("finish")
+
+    def test_brief_reports_both_digests_and_keeps_all_unresolved_evidence(self):
+        self.init()
+        for name in ("stable", "changed", "gone"):
+            (self.workspace / name).write_bytes(b"old")
+        self.mutate("prove", "--check", "1", "--observed", "Inspected all three",
+                    "--file", "stable", "--file", "changed", "--file", "gone")
+        self.mutate("finish")
+        (self.workspace / "changed").write_bytes(b"new")
+        (self.workspace / "gone").unlink()
+        brief = json.loads(self.call("status", "--brief").stdout)
+        self.assertEqual(brief["state"], "review")
+        check = brief["checks"][0]
+        self.assertEqual(check["evidence_count"], 3)
+        changed, gone = check["discrepancies"]
+        self.assertEqual(changed["path"], "changed")
+        self.assertEqual(changed["sha256"], hashlib.sha256(b"old").hexdigest())
+        self.assertEqual(changed["current_sha256"], hashlib.sha256(b"new").hexdigest())
+        self.assertEqual((gone["path"], gone["status"]), ("gone", "missing"))
+        self.assertEqual(len(self.status()["checks"][0]["files"]), 3)
 
     def test_proof_cannot_use_journal_files_or_escape_the_workspace(self):
         self.init()

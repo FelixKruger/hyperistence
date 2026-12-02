@@ -31,6 +31,10 @@ status
 
 ## Work and evidence
 
+Use `status --brief` for a cold handoff on a large project. Each criterion reports its evidence count and the entries that changed, disappeared or became unreadable. For changed bytes, `sha256` is the recorded digest and `current_sha256` is the digest observed now. Use full `status` to see the complete inventory. Both forms read and hash the same evidence.
+
+If you have already verified a criterion while doing the work, combine recording the slice and attaching proof. For example, `record --rev 2 --observed "All four recomputed amounts matched" --next "Final sign-off" --check 1 --file annual.csv --file sales.csv` uses one revision for both. On invalid proof the transaction rolls back and the slice remains pending. Other checks can still receive independent proof.
+
 | Command | What it records |
 | --- | --- |
 | `init --goal TEXT --scope TEXT --check TEXT [--check TEXT …] [--limit N]` | Creates a mission with a fixed set of acceptance checks. The default allowance is eight work slices. An existing journal is preserved. |
@@ -52,6 +56,9 @@ Before **each authorized write that must happen once**, describe a stable identi
 The host performs all reads, writes and checks. The journal stores observations reported by the coordinator. A remote receipt can become stale while its local file stays byte-for-byte identical. Revisit the live destination before claiming a live outcome.
 
 ### Pauses, budget and drift
+
+- `block --rev N --item NAME --reason TEXT --until TEXT` parks a required dependency. It appears in `blocked_items` in both status views. Other eligible slices can proceed. `finish` requires all required dependencies to be resolved.
+- `unblock --rev N --item NAME --observed TEXT` records the observation that clears that dependency. A resumed login can be observed through the service's supported account check. A journal entry alone cannot authorize an action. Use v0.2 or newer for missions with parked items.
 
 - `pause --rev N --reason TEXT` saves a resumable hold. `resume --rev N --reason TEXT` reactivates a pause after the operator gives direction. A pending action survives both.
 - `stop --rev N --reason TEXT` makes the journal terminal. The operator or coordinator must also cancel any running host tools or workers. If an effect was pending, its last known disposition stays visible.

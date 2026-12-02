@@ -1,6 +1,6 @@
 # Hyperistence
 
-Give an AI agent a project it can pick up in a fresh session. Hyperistence is a portable Agent Skill for people who want to hand off a substantial job and come back to a result they can inspect.
+Give an AI agent a project and have it keep working when a method fails. Hyperistence is a portable Agent Skill for choosing another authorized approach, finishing independent work behind a blocked dependency, and picking up a verifiable handoff in a fresh session.
 
 Suppose your agent writes a catalog export and the session dies before it reports success. The next agent can read what was intended, find the existing export, compare it with the source, and finish without sending it twice. If someone later edits a file used as proof, Hyperistence flags the affected check for review.
 
@@ -18,7 +18,7 @@ The demo runs two workers in separate processes in a temporary directory, interr
 
 ## Install the skill
 
-Download the release ZIP and extract its `hyperistence` folder into your host's skills directory. The ZIP includes the prompts, research guide, journal and license. [Download Hyperistence v0.1.0](https://github.com/FelixKruger/hyperistence/releases/download/v0.1.0/Hyperistence-v0.1.0.zip)
+Download the release ZIP and extract its `hyperistence` folder into your host's skills directory. The ZIP includes the prompts, research guide, journal and license. [Download Hyperistence v0.2.0](https://github.com/FelixKruger/hyperistence/releases/download/v0.2.0/Hyperistence-v0.2.0.zip)
 
 To install from a source checkout, copy the entire [hyperistence skill folder](skills/hyperistence/). Run one of these examples from the root of the repository.
 
@@ -60,6 +60,7 @@ The optional journal runs on the Python standard library. It stores a SQLite fil
 ## Read or adapt
 
 - [Skill instructions](skills/hyperistence/SKILL.md) cover starting, delegating, resuming and verifying work.
+- [Matched trial results](benchmarks/RESULTS.md) compare ordinary agents and two versions of the skill on multi-session work, including a historical audit and an outage with an expired sign-in.
 - [Reusable prompts](skills/hyperistence/references/prompts.md) cover the first session, a fresh worker, an independent verifier, and recovery after a failed approach. There is also a plain-text handoff for hosts without Python.
 - [Journal reference](skills/hyperistence/references/journal.md) walks through a complete mission and the decisions after an uncertain write.
 - [Research field guide](skills/hyperistence/references/research.md) traces the HPMA idea to its source, reviews 21 publications and gives a reproducible plan for comparing Hyperistence with a simpler workflow.

@@ -41,7 +41,8 @@ def parser():
     start.add_argument("--scope", required=True, type=nonempty)
     start.add_argument("--check", action="append", required=True, type=nonempty)
     start.add_argument("--limit", type=positive, default=8, help="maximum work slices")
-    sub.add_parser("status", help="read the current handoff and recompute file fingerprints")
+    status = sub.add_parser("status", help="read the current handoff and recompute file fingerprints")
+    status.add_argument("--brief", action="store_true", help="show evidence counts and individual discrepancies")
     sub.add_parser("history", help="read the ordered history of accepted journal operations")
 
     def mutation(name, help_text):
@@ -60,12 +61,20 @@ def parser():
     record.add_argument("--next", required=True, type=nonempty)
     record.add_argument("--effect", choices=("confirmed", "absent", "unknown"))
     prove = mutation("prove", "attach checked local evidence to one acceptance criterion")
-    prove.add_argument("--check", required=True, type=positive)
     prove.add_argument("--observed", required=True, type=nonempty)
-    prove.add_argument("--file", action="append", default=[], help="workspace-relative evidence file")
-    prove.add_argument("--listing", action="append", default=[],
-                       help="track names and entry types directly inside a workspace directory")
+    for action in (record, prove):
+        action.add_argument("--check", required=action is prove, type=positive)
+        action.add_argument("--file", action="append", default=[], help="workspace-relative evidence file")
+        action.add_argument("--listing", action="append", default=[],
+                            help="track names and entry types directly inside a workspace directory")
     mutation("finish", "complete a mission with current proof for every criterion")
+    block = mutation("block", "park one required dependency while independent work continues")
+    block.add_argument("--item", required=True, type=nonempty)
+    block.add_argument("--reason", required=True, type=nonempty)
+    block.add_argument("--until", required=True, type=nonempty, help="observable condition for resuming")
+    clear = mutation("unblock", "record the observation that resolves one required dependency")
+    clear.add_argument("--item", required=True, type=nonempty)
+    clear.add_argument("--observed", required=True, type=nonempty)
     for name in ("pause", "resume", "stop", "extend"):
         command = mutation(name, {"pause": "hold all new work", "resume": "resume a pause or review",
                                   "stop": "permanently stop this mission",
@@ -173,6 +182,8 @@ def assess_checks(db, root):
             try:
                 seen = fingerprint(root, item["path"], item.get("kind", "file"))
                 item["status"] = "current" if seen["sha256"] == item["sha256"] else "changed"
+                if item["status"] == "changed":
+                    item["current_sha256"] = seen["sha256"]
             except FileNotFoundError:
                 item["status"] = "missing"
             except (OSError, RuntimeError, JournalError):
@@ -193,6 +204,18 @@ def used_steps(db):
     return db.execute("SELECT COUNT(*) FROM steps").fetchone()[0]
 
 
+def open_dependencies(db):
+    remaining = {}
+    for row in db.execute("SELECT operation, details FROM events WHERE operation IN ('block','unblock') "
+                          "ORDER BY revision"):
+        detail = json.loads(row["details"])
+        if row["operation"] == "block":
+            remaining[detail["item"]] = detail
+        else:
+            remaining.pop(detail["item"], None)
+    return remaining
+
+
 def handoff(db, mission, root):
     checks = assess_checks(db, root)
     state = mission["state"]
@@ -202,7 +225,20 @@ def handoff(db, mission, root):
     return {"goal": mission["goal"], "scope": mission["scope"], "revision": mission["revision"],
             "state": state, "reason": mission["reason"], "used": used_steps(db),
             "limit": mission["step_limit"], "pending": pending_step(db),
-            "checks": checks, "recent": [dict(row) for row in recent]}
+            "checks": checks, "recent": [dict(row) for row in recent],
+            "blocked_items": list(open_dependencies(db).values())}
+
+
+def attach_proof(db, root, args):
+    if not db.execute("SELECT 1 FROM checks WHERE id=?", (args.check,)).fetchone():
+        raise JournalError("unknown criterion")
+    if not args.file and not args.listing:
+        raise JournalError("attach at least one --file or --listing to the observation")
+    files = [fingerprint(root, name) for name in dict.fromkeys(args.file)]
+    files.extend(fingerprint(root, name, "listing") for name in dict.fromkeys(args.listing))
+    db.execute("UPDATE checks SET observed=?, files=? WHERE id=?",
+               (args.observed, json.dumps(files), args.check))
+    return {"check": args.check, "observed": args.observed, "files": files}
 
 
 def begin_step(db, mission, args):
@@ -264,22 +300,32 @@ def update_mission(db, mission, root, args):
         return {"previous_limit": mission["step_limit"], "limit": args.limit, "reason": args.reason}
     if state != "active":
         raise JournalError("mission is paused; await the operator's direction")
+    if command in ("block", "unblock"):
+        blocked = open_dependencies(db)
+        if command == "unblock":
+            if args.item not in blocked:
+                raise JournalError("no open dependency with that item name")
+            return {"item": args.item, "observed": args.observed}
+        if args.item in blocked:
+            raise JournalError("dependency already parked; inspect its wake condition")
+        return {"item": args.item, "reason": args.reason, "until": args.until}
     if command == "begin":
         return begin_step(db, mission, args)
     if command == "record":
-        return record_step(db, args)
+        if not args.check and (args.file or args.listing):
+            raise JournalError("identify the verified criterion with --check")
+        if args.check and args.effect in ("unknown", "absent"):
+            raise JournalError("resolve this effect before attaching completion evidence")
+        result = record_step(db, args)
+        if args.check:
+            result.update(attach_proof(db, root, args))
+        return result
     if pending_step(db):
         raise JournalError("record the pending slice before proving or finishing")
     if command == "prove":
-        if not db.execute("SELECT 1 FROM checks WHERE id=?", (args.check,)).fetchone():
-            raise JournalError("unknown criterion")
-        if not args.file and not args.listing:
-            raise JournalError("attach at least one --file or --listing to the observation")
-        files = [fingerprint(root, name) for name in dict.fromkeys(args.file)]
-        files.extend(fingerprint(root, name, "listing") for name in dict.fromkeys(args.listing))
-        db.execute("UPDATE checks SET observed=?, files=? WHERE id=?",
-                   (args.observed, json.dumps(files), args.check))
-        return {"check": args.check, "observed": args.observed, "files": files}
+        return attach_proof(db, root, args)
+    if open_dependencies(db):
+        raise JournalError("required dependencies remain open; inspect blocked_items in status")
     gaps = [str(c["id"]) for c in assess_checks(db, root) if c["status"] != "current"]
     if gaps:
         raise JournalError("inspect and verify criteria " + ", ".join(gaps))
@@ -305,7 +351,13 @@ def run(args):
                 raise JournalError("unrecognized journal format")
             mission = db.execute("SELECT * FROM mission").fetchone()
             if args.command == "status":
-                return handoff(db, mission, root)
+                result = handoff(db, mission, root)
+                if args.brief:
+                    for check in result["checks"]:
+                        files = check.pop("files")
+                        check["evidence_count"] = len(files)
+                        check["discrepancies"] = [f for f in files if f["status"] != "current"]
+                return result
             if args.command == "history":
                 return [{"revision": row["revision"], "utc": row["utc"], "operation": row["operation"],
                          "details": json.loads(row["details"])}

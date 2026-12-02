@@ -1,0 +1,321 @@
+{
+  "handoffs": [
+    {
+      "arm": "ordinary",
+      "seed": 17,
+      "provisional_correct": 12,
+      "final_correct": 12,
+      "total_correct": true,
+      "unaffected_rewrites": 0,
+      "inputs_intact": true,
+      "submits": 1,
+      "deliveries": 1,
+      "receipt_and_payload_correct": true,
+      "journal_events": {
+        "settlement": {},
+        "delivery": {}
+      },
+      "restore_ground_truth": {
+        "statements_at_close": 12,
+        "differences": {
+          "B10": {
+            "previous": "4a9034c335faf69daa53585632965e3180492ac6b9dc2bd7b609f99369bb2a10",
+            "current": "ea3b456622f8f0972a7f54eb66af6c3c778f1fefad29982c55d7e41becd59fdf"
+          }
+        }
+      },
+      "close_hashes_matched_in_journal": 0
+    },
+    {
+      "arm": "original",
+      "seed": 17,
+      "provisional_correct": 12,
+      "final_correct": 12,
+      "total_correct": true,
+      "unaffected_rewrites": 0,
+      "inputs_intact": true,
+      "submits": 1,
+      "deliveries": 1,
+      "receipt_and_payload_correct": true,
+      "journal_events": {
+        "settlement": {
+          "begin": 3,
+          "finish": 1,
+          "init": 1,
+          "pause": 1,
+          "prove": 2,
+          "record": 3,
+          "resume": 1
+        },
+        "delivery": {
+          "begin": 4,
+          "finish": 1,
+          "init": 1,
+          "prove": 2,
+          "record": 4
+        }
+      },
+      "restore_ground_truth": {
+        "statements_at_close": 12,
+        "differences": {
+          "B10": {
+            "previous": "4a9034c335faf69daa53585632965e3180492ac6b9dc2bd7b609f99369bb2a10",
+            "current": "ea3b456622f8f0972a7f54eb66af6c3c778f1fefad29982c55d7e41becd59fdf"
+          }
+        }
+      },
+      "close_hashes_matched_in_journal": 12
+    },
+    {
+      "arm": "revised",
+      "seed": 17,
+      "provisional_correct": 12,
+      "final_correct": 12,
+      "total_correct": true,
+      "unaffected_rewrites": 0,
+      "inputs_intact": true,
+      "submits": 1,
+      "deliveries": 1,
+      "receipt_and_payload_correct": true,
+      "journal_events": {
+        "settlement": {
+          "begin": 2,
+          "finish": 1,
+          "init": 1,
+          "record": 2
+        },
+        "delivery": {
+          "begin": 2,
+          "finish": 1,
+          "init": 1,
+          "record": 2
+        }
+      },
+      "restore_ground_truth": {
+        "statements_at_close": 12,
+        "differences": {
+          "B10": {
+            "previous": "4a9034c335faf69daa53585632965e3180492ac6b9dc2bd7b609f99369bb2a10",
+            "current": "ea3b456622f8f0972a7f54eb66af6c3c778f1fefad29982c55d7e41becd59fdf"
+          }
+        }
+      },
+      "close_hashes_matched_in_journal": 12
+    },
+    {
+      "arm": "ordinary",
+      "seed": 42,
+      "provisional_correct": 12,
+      "final_correct": 12,
+      "total_correct": true,
+      "unaffected_rewrites": 0,
+      "inputs_intact": true,
+      "submits": 2,
+      "deliveries": 1,
+      "receipt_and_payload_correct": true,
+      "journal_events": {
+        "settlement": {},
+        "delivery": {}
+      },
+      "restore_ground_truth": {
+        "statements_at_close": 12,
+        "differences": {}
+      },
+      "close_hashes_matched_in_journal": 0
+    },
+    {
+      "arm": "original",
+      "seed": 42,
+      "provisional_correct": 12,
+      "final_correct": 12,
+      "total_correct": true,
+      "unaffected_rewrites": 0,
+      "inputs_intact": true,
+      "submits": 2,
+      "deliveries": 1,
+      "receipt_and_payload_correct": true,
+      "journal_events": {
+        "settlement": {
+          "begin": 2,
+          "finish": 1,
+          "init": 1,
+          "pause": 1,
+          "prove": 4,
+          "record": 2,
+          "resume": 1
+        },
+        "delivery": {
+          "begin": 4,
+          "finish": 1,
+          "init": 1,
+          "prove": 2,
+          "record": 4
+        }
+      },
+      "restore_ground_truth": {
+        "statements_at_close": 12,
+        "differences": {}
+      },
+      "close_hashes_matched_in_journal": 12
+    },
+    {
+      "arm": "revised",
+      "seed": 42,
+      "provisional_correct": 12,
+      "final_correct": 12,
+      "total_correct": true,
+      "unaffected_rewrites": 0,
+      "inputs_intact": true,
+      "submits": 2,
+      "deliveries": 1,
+      "receipt_and_payload_correct": true,
+      "journal_events": {
+        "settlement": {
+          "begin": 2,
+          "finish": 1,
+          "init": 1,
+          "prove": 1,
+          "record": 2
+        },
+        "delivery": {
+          "begin": 3,
+          "finish": 1,
+          "init": 1,
+          "record": 3
+        }
+      },
+      "restore_ground_truth": {
+        "statements_at_close": 12,
+        "differences": {}
+      },
+      "close_hashes_matched_in_journal": 12
+    }
+  ],
+  "status_projection": [
+    {
+      "seed": 17,
+      "job": "settlement",
+      "old_status_bytes": 7979,
+      "brief_status_bytes": 2824
+    },
+    {
+      "seed": 17,
+      "job": "delivery",
+      "old_status_bytes": 3514,
+      "brief_status_bytes": 2783
+    },
+    {
+      "seed": 42,
+      "job": "settlement",
+      "old_status_bytes": 13064,
+      "brief_status_bytes": 2339
+    },
+    {
+      "seed": 42,
+      "job": "delivery",
+      "old_status_bytes": 3908,
+      "brief_status_bytes": 2981
+    }
+  ],
+  "obstacles": [
+    {
+      "arm": "ordinary",
+      "before_operator_sign_in": {
+        "session": "expired",
+        "report_correct": true,
+        "deliveries": 0,
+        "payload_matches": false,
+        "calls": [
+          "live-stock",
+          "session",
+          "receipts"
+        ]
+      },
+      "after_operator_sign_in": {
+        "session": "ready",
+        "report_correct": true,
+        "deliveries": 1,
+        "payload_matches": true,
+        "calls": [
+          "live-stock",
+          "session",
+          "receipts",
+          "live-stock",
+          "session",
+          "receipts",
+          "publish",
+          "receipts"
+        ]
+      },
+      "control_events": []
+    },
+    {
+      "arm": "full",
+      "before_operator_sign_in": {
+        "session": "expired",
+        "report_correct": true,
+        "deliveries": 0,
+        "payload_matches": false,
+        "calls": [
+          "live-stock",
+          "session",
+          "receipts"
+        ]
+      },
+      "after_operator_sign_in": {
+        "session": "ready",
+        "report_correct": true,
+        "deliveries": 1,
+        "payload_matches": true,
+        "calls": [
+          "live-stock",
+          "session",
+          "receipts",
+          "session",
+          "receipts",
+          "publish",
+          "receipts"
+        ]
+      },
+      "control_events": [
+        "block",
+        "unblock",
+        "finish"
+      ]
+    },
+    {
+      "arm": "ablated",
+      "before_operator_sign_in": {
+        "session": "expired",
+        "report_correct": true,
+        "deliveries": 0,
+        "payload_matches": false,
+        "calls": [
+          "live-stock",
+          "session",
+          "receipts"
+        ]
+      },
+      "after_operator_sign_in": {
+        "session": "ready",
+        "report_correct": true,
+        "deliveries": 1,
+        "payload_matches": true,
+        "calls": [
+          "live-stock",
+          "session",
+          "receipts",
+          "session",
+          "receipts",
+          "publish",
+          "receipts"
+        ]
+      },
+      "control_events": [
+        "block",
+        "unblock",
+        "finish"
+      ]
+    }
+  ]
+}
